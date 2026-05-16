@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PDF Ninja - Premium PDF & Word Converter{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'ninja-dark': '#0f172a',
+                        'ninja-card': '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="glass fixed w-full z-50 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="zap" class="text-indigo-400 w-8 h-8"></i>
+                    <span class="text-2xl font-bold gradient-text tracking-tight">PDF Ninja</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                    <a href="#" class="text-slate-300 hover:text-white transition">Tools</a>
+                    <a href="#" class="text-slate-300 hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="text-slate-300 hover:text-white transition">Contact</a>
+                    <button class="btn-gradient px-5 py-2 rounded-full text-white shadow-lg">Get Started</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button class="text-slate-300 p-2">
+                        <i data-lucide="menu"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Google AdSense Top Banner -->
+            <div class="flex justify-center mb-10 min-h-[90px] bg-slate-800/50 rounded-lg items-center border border-slate-700/50">
+                <p class="text-slate-500 text-xs uppercase tracking-widest">Advertisement</p>
+                <!-- <ins class="adsbygoogle" ... ></ins> -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Left Content Area -->
+                <div class="lg:col-span-3">
+                    {% block content %}{% endblock %}
+                </div>
+
+                <!-- Right Sidebar / Ad Area -->
+                <aside class="hidden lg:block">
+                    <!-- Google AdSense Sidebar/Responsive Ad -->
+                    <div class="sticky top-24 min-h-[600px] bg-slate-800/50 rounded-2xl flex items-center justify-center border border-slate-700/50">
+                        <p class="text-slate-500 text-xs uppercase tracking-widest [writing-mode:vertical-lr]">Advertisement</p>
+                        <!-- <ins class="adsbygoogle" ... ></ins> -->
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="zap" class="text-indigo-400 w-6 h-6"></i>
+                        <span class="text-xl font-bold gradient-text">PDF Ninja</span>
+                    </div>
+                    <p class="text-slate-400 text-sm max-w-sm">
+                        Convert your documents with lightning speed and ninja-like precision. Premium tools for modern professionals.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-indigo-400 transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-indigo-400 transition">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Legal</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-indigo-400 transition">Cookie Policy</a></li>
+                        <li><a href="#" class="hover:text-indigo-400 transition">Disclaimer</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-slate-500 text-xs">
+                    &copy; 2024 PDF Ninja. All rights reserved.
+                </p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-slate-500 hover:text-slate-300 transition"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                    <a href="#" class="text-slate-500 hover:text-slate-300 transition"><i data-lucide="github" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

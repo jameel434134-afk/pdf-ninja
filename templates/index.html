@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PDF Ninja - Convert PDF to Word & Word to PDF{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tab-active-pdf {
+        border-bottom: 2px solid #818cf8;
+        color: #818cf8;
+    }
+    .tab-active-word {
+        border-bottom: 2px solid #2dd4bf;
+        color: #2dd4bf;
+    }
+    .dropzone-active {
+        border-color: #818cf8;
+        background: rgba(99, 102, 241, 0.05);
+    }
+    .spinner {
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 3px solid #fff;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+    <!-- Hero Section -->
+    <section class="text-center space-y-4">
+        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
+            Convert PDFs <span class="gradient-text">Instantly.</span>
+        </h1>
+        <p class="text-slate-400 text-lg md:text-xl font-medium max-w-2xl mx-auto">
+            No Limits, 100% Free. Premium conversion quality with ninja-like speed.
+        </p>
+    </section>
+
+    <!-- Tool Card -->
+    <div class="bg-ninja-card rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
+        <!-- Tab Switcher -->
+        <div class="flex border-b border-slate-800">
+            <button id="tab-pdf-to-word" onclick="switchTab('pdf-to-word')" class="flex-1 py-4 text-sm font-semibold transition-all duration-300 tab-active-pdf flex items-center justify-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4"></i> PDF to Word
+            </button>
+            <button id="tab-word-to-pdf" onclick="switchTab('word-to-pdf')" class="flex-1 py-4 text-sm font-semibold text-slate-500 hover:text-slate-300 transition-all duration-300 flex items-center justify-center gap-2 border-b-2 border-transparent">
+                <i data-lucide="file-code" class="w-4 h-4"></i> Word to PDF
+            </button>
+        </div>
+
+        <!-- Tool Content -->
+        <div class="p-8 md:p-12">
+            <!-- Dropzone Area -->
+            <div id="dropzone" class="relative group cursor-pointer border-2 border-dashed border-slate-700 rounded-2xl p-12 text-center transition-all hover:border-slate-500 bg-slate-900/50">
+                <input type="file" id="fileInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30" accept=".pdf">
+                
+                <div id="dropzone-prompt" class="space-y-4">
+                    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300">
+                        <i id="upload-icon" data-lucide="upload-cloud" class="w-10 h-10 text-indigo-400"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xl font-semibold">Drag & drop your file here</p>
+                        <p class="text-slate-400">or click to browse from your computer</p>
+                    </div>
+                    <button class="bg-slate-800 hover:bg-slate-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition">
+                        Select File
+                    </button>
+                    <p id="file-limit-text" class="text-xs text-slate-500 uppercase tracking-widest mt-4">Only PDF files supported</p>
+                </div>
+
+                <!-- File Selected State -->
+                <div id="file-selected-state" class="hidden space-y-6">
+                    <div class="flex items-center justify-center gap-4 bg-slate-800/50 p-4 rounded-xl border border-slate-700 max-w-md mx-auto">
+                        <i data-lucide="file" class="w-8 h-8 text-indigo-400"></i>
+                        <div class="text-left overflow-hidden">
+                            <p id="selected-file-name" class="font-medium truncate text-slate-200">document.pdf</p>
+                            <p id="selected-file-size" class="text-xs text-slate-500">2.4 MB</p>
+                        </div>
+                        <button onclick="resetFileSelection(event)" class="ml-auto text-slate-500 hover:text-red-400 p-1">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <button id="convertBtn" onclick="handleConversion()" class="btn-gradient w-full max-w-sm py-4 rounded-xl font-bold text-lg shadow-xl flex items-center justify-center gap-3">
+                        <span>Convert Now</span>
+                        <div id="loader" class="spinner hidden"></div>
+                    </button>
+                </div>
+
+                <!-- Success State -->
+                <div id="success-state" class="hidden space-y-6 animate-in fade-in zoom-in duration-500">
+                    <div class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="check-circle" class="w-12 h-12 text-green-400"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-2xl font-bold">Conversion Ready!</h3>
+                        <p class="text-slate-400">Your file has been successfully converted.</p>
+                    </div>
+                    <a id="downloadBtn" href="#" class="inline-flex bg-green-600 hover:bg-green-500 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl items-center gap-3 transition">
+                        <i data-lucide="download" class="w-6 h-6"></i>
+                        Download Converted File
+                    </a>
+                    <button onclick="resetToInitial()" class="block mx-auto text-sm text-slate-500 hover:text-slate-300 underline">
+                        Convert another file
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="p-6 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <i data-lucide="shield-check" class="text-indigo-400 w-8 h-8 mb-4"></i>
+            <h3 class="text-lg font-bold mb-2">Secure & Private</h3>
+            <p class="text-slate-400 text-sm">Your files are encrypted and automatically deleted after 1 hour.</p>
+        </div>
+        <div class="p-6 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <i data-lucide="zap" class="text-indigo-400 w-8 h-8 mb-4"></i>
+            <h3 class="text-lg font-bold mb-2">Lightning Fast</h3>
+            <p class="text-slate-400 text-sm">Convert complex documents in seconds with our high-speed servers.</p>
+        </div>
+        <div class="p-6 bg-slate-900/40 rounded-2xl border border-slate-800">
+            <i data-lucide="award" class="text-indigo-400 w-8 h-8 mb-4"></i>
+            <h3 class="text-lg font-bold mb-2">High Quality</h3>
+            <p class="text-slate-400 text-sm">Retain 100% of your document's layout and formatting.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentMode = 'pdf-to-word';
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const dropzonePrompt = document.getElementById('dropzone-prompt');
+    const fileSelectedState = document.getElementById('file-selected-state');
+    const successState = document.getElementById('success-state');
+    const selectedFileName = document.getElementById('selected-file-name');
+    const selectedFileSize = document.getElementById('selected-file-size');
+    const convertBtn = document.getElementById('convertBtn');
+    const loader = document.getElementById('loader');
+    const fileLimitText = document.getElementById('file-limit-text');
+
+    // Tab Switching Logic
+    function switchTab(mode) {
+        if (currentMode === mode) return;
+        currentMode = mode;
+
+        const tabPdf = document.getElementById('tab-pdf-to-word');
+        const tabWord = document.getElementById('tab-word-to-pdf');
+        const icon = document.getElementById('upload-icon');
+
+        if (mode === 'pdf-to-word') {
+            tabPdf.className = "flex-1 py-4 text-sm font-semibold transition-all duration-300 tab-active-pdf flex items-center justify-center gap-2";
+            tabWord.className = "flex-1 py-4 text-sm font-semibold text-slate-500 hover:text-slate-300 transition-all duration-300 flex items-center justify-center gap-2 border-b-2 border-transparent";
+            fileInput.accept = ".pdf";
+            fileLimitText.textContent = "Only PDF files supported";
+            icon.className = "w-10 h-10 text-indigo-400";
+        } else {
+            tabWord.className = "flex-1 py-4 text-sm font-semibold transition-all duration-300 tab-active-word flex items-center justify-center gap-2";
+            tabPdf.className = "flex-1 py-4 text-sm font-semibold text-slate-500 hover:text-slate-300 transition-all duration-300 flex items-center justify-center gap-2 border-b-2 border-transparent";
+            fileInput.accept = ".doc,.docx";
+            fileLimitText.textContent = "Only Word files (.doc, .docx) supported";
+            icon.className = "w-10 h-10 text-teal-400";
+        }
+        
+        resetToInitial();
+        lucide.createIcons();
+    }
+
+    // Drag and Drop Animations
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dropzone-active');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dropzone-active');
+        }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files.length) {
+            fileInput.files = files;
+            handleFileSelection(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handleFileSelection(e.target.files[0]);
+        }
+    });
+
+    function handleFileSelection(file) {
+        // Basic validation
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (currentMode === 'pdf-to-word' && ext !== 'pdf') {
+            alert('Please upload a PDF file.');
+            return;
+        }
+        if (currentMode === 'word-to-pdf' && !['doc', 'docx'].includes(ext)) {
+            alert('Please upload a Word file.');
+            return;
+        }
+
+        selectedFileName.textContent = file.name;
+        selectedFileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        
+        dropzonePrompt.classList.add('hidden');
+        fileSelectedState.classList.remove('hidden');
+        successState.classList.add('hidden');
+        fileInput.style.display = 'none';
+    }
+
+    function resetFileSelection(e) {
+        if (e) e.stopPropagation();
+        fileInput.value = '';
+        resetToInitial();
+    }
+
+    function resetToInitial() {
+        dropzonePrompt.classList.remove('hidden');
+        fileSelectedState.classList.add('hidden');
+        successState.classList.add('hidden');
+        loader.classList.add('hidden');
+        fileInput.style.display = 'block';
+        convertBtn.disabled = false;
+        convertBtn.querySelector('span').textContent = 'Convert Now';
+    }
+
+    // AJAX Conversion Handling
+    async function handleConversion() {
+        if (!fileInput.files.length) return;
+
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append('file', file);
+
+        // Show Loading
+        convertBtn.disabled = true;
+        loader.classList.remove('hidden');
+        convertBtn.querySelector('span').textContent = 'Converting...';
+
+        const endpoint = currentMode === 'pdf-to-word' ? '/convert/pdf-to-word/' : '/convert/word-to-pdf/';
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                // Show Success State
+                fileSelectedState.classList.add('hidden');
+                successState.classList.remove('hidden');
+                document.getElementById('downloadBtn').href = data.download_url;
+            } else {
+                alert('Conversion failed: ' + data.message);
+                resetToInitial();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred during conversion.');
+            resetToInitial();
+        }
+    }
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}
